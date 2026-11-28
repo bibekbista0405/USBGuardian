@@ -1,7 +1,7 @@
 <Window x:Class="USBGuardian.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="USB Guardian" Height="780" Width="1240" MinHeight="680" MinWidth="1020"
+        Title="USB Guardian" Height="800" Width="1260" MinHeight="680" MinWidth="1020"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource WindowBrush}"
         Foreground="{DynamicResource TextBrush}">
     <Window.Resources>
@@ -35,19 +35,13 @@
         </Style>
     </Window.Resources>
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="218"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <Border Grid.Column="0" Background="{DynamicResource PanelBrush}"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
             <DockPanel Margin="14">
                 <StackPanel DockPanel.Dock="Top">
                     <StackPanel Orientation="Horizontal" Margin="5,8,0,28">
                         <Border Width="38" Height="38" CornerRadius="12" Background="#1769D2">
-                            <TextBlock Text="⬡" Foreground="White" FontSize="26" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Text="⬡" Foreground="White" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="10,1,0,0">
                             <TextBlock Text="USB Guardian" FontSize="17" FontWeight="Bold"/>
@@ -56,19 +50,18 @@
                     </StackPanel>
                     <Button Style="{StaticResource NavButton}" Content="▦   Dashboard" Background="{DynamicResource PanelAltBrush}"/>
                     <Button Style="{StaticResource NavButton}" Content="🔒   Lock Folder" Click="SelectFolder_Click"/>
-                    <Button Style="{StaticResource NavButton}" Content="🔓   Unlock Vault" IsEnabled="False" ToolTip="Unlock workflow is implemented in Phase 2"/>
-                    <Button Style="{StaticResource NavButton}" Content="◇   Recovery" IsEnabled="False"/>
-                    <Button Style="{StaticResource NavButton}" Content="▤   Backup &amp; Restore" IsEnabled="False"/>
-                    <Button Style="{StaticResource NavButton}" Content="◷   Activity History" IsEnabled="False"/>
+                    <Button Style="{StaticResource NavButton}" Content="🔓   Unlock Vault" Click="UnlockVault_Click"/>
+                    <Button Style="{StaticResource NavButton}" Content="◇   Recovery" IsEnabled="False" ToolTip="Recovery is Phase 3"/>
+                    <Button Style="{StaticResource NavButton}" Content="▤   Backup &amp; Restore" IsEnabled="False" ToolTip="Backup and restore are Phase 3"/>
+                    <Button Style="{StaticResource NavButton}" Content="◷   Activity History" IsEnabled="False" ToolTip="Persistent activity history is Phase 4"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom" Margin="4,0,4,8">
                     <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
                     <Button Style="{StaticResource NavButton}" Content="⚙   Appearance" Click="ToggleTheme_Click"/>
-                    <TextBlock Text="Phase 1 • Foundation" Style="{StaticResource MutedText}" FontSize="11" Margin="14,12,0,0"/>
+                    <TextBlock Text="Phase 2 • Encryption engine" Style="{StaticResource MutedText}" FontSize="11" Margin="14,12,0,0"/>
                 </StackPanel>
             </DockPanel>
         </Border>
-
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="30,26,30,30">
                 <Grid Margin="0,0,0,22">
@@ -76,16 +69,11 @@
                         <TextBlock Text="Good to see you." FontSize="28" FontWeight="Bold"/>
                         <TextBlock Text="Your portable security workspace" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
                     </StackPanel>
-                    <Button Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Content="Switch theme  ◐" Padding="14,9" Click="ToggleTheme_Click"/>
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Center" Content="Switch theme  ◐" Padding="14,9" Click="ToggleTheme_Click"/>
                 </Grid>
-
                 <Border Style="{StaticResource Panel}" Padding="20" Margin="0,0,0,18">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="USB DRIVE STATUS" Foreground="{DynamicResource MutedBrush}" FontSize="11" FontWeight="Bold"/>
                             <TextBlock x:Name="DriveStatusText" Text="Scanning for removable drives…" FontSize="20" FontWeight="SemiBold" Margin="0,8,0,4"/>
@@ -97,45 +85,37 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-
                 <TextBlock Text="Workspace overview" FontSize="18" FontWeight="Bold" Margin="0,2,0,12"/>
                 <UniformGrid Columns="3" Margin="0,0,0,18">
                     <Border Style="{StaticResource Panel}" Margin="0,0,10,0">
-                        <StackPanel>
-                            <TextBlock Text="Detected USB drives" Style="{StaticResource MutedText}"/>
-                            <TextBlock x:Name="DriveCountText" Text="0" FontSize="30" FontWeight="Bold" Margin="0,8,0,0"/>
-                        </StackPanel>
+                        <StackPanel><TextBlock Text="Detected USB drives" Style="{StaticResource MutedText}"/><TextBlock x:Name="DriveCountText" Text="0" FontSize="30" FontWeight="Bold" Margin="0,8,0,0"/></StackPanel>
                     </Border>
                     <Border Style="{StaticResource Panel}" Margin="5,0">
-                        <StackPanel>
-                            <TextBlock Text="Vaults created" Style="{StaticResource MutedText}"/>
-                            <TextBlock Text="—" FontSize="30" FontWeight="Bold" Margin="0,8,0,0"/>
-                            <TextBlock Text="Available in Phase 2" Style="{StaticResource MutedText}" FontSize="11"/>
-                        </StackPanel>
+                        <StackPanel><TextBlock Text="Vault files found" Style="{StaticResource MutedText}"/><TextBlock x:Name="VaultCountText" Text="0" FontSize="30" FontWeight="Bold" Margin="0,8,0,0"/><TextBlock Text="On detected removable drives" Style="{StaticResource MutedText}" FontSize="11"/></StackPanel>
                     </Border>
                     <Border Style="{StaticResource Panel}" Margin="10,0,0,0">
-                        <StackPanel>
-                            <TextBlock Text="Protection status" Style="{StaticResource MutedText}"/>
-                            <TextBlock Text="Not configured" FontSize="20" FontWeight="SemiBold" Margin="0,12,0,0"/>
-                            <TextBlock Text="Encryption arrives in Phase 2" Style="{StaticResource MutedText}" FontSize="11"/>
-                        </StackPanel>
+                        <StackPanel><TextBlock Text="Protection engine" Style="{StaticResource MutedText}"/><TextBlock Text="AES-256-GCM" FontSize="20" FontWeight="SemiBold" Margin="0,12,0,0"/><TextBlock Text="Argon2id PIN key wrapping" Style="{StaticResource MutedText}" FontSize="11"/></StackPanel>
                     </Border>
                 </UniformGrid>
-
                 <Border Style="{StaticResource Panel}" Margin="0,0,0,18">
                     <StackPanel>
                         <TextBlock Text="Selected folder" FontSize="18" FontWeight="Bold"/>
-                        <TextBlock x:Name="SelectedFolderText" Text="No folder selected yet." Style="{StaticResource MutedText}" Margin="0,6,0,14"/>
-                        <TextBlock Text="Phase 1 provides safe drive discovery and folder selection. It does not encrypt, hide, move, or delete any files." TextWrapping="Wrap" Style="{StaticResource MutedText}"/>
+                        <TextBlock x:Name="SelectedFolderText" Text="No folder selected yet." Style="{StaticResource MutedText}" Margin="0,6,0,12" TextWrapping="Wrap"/>
+                        <ProgressBar x:Name="OperationProgress" Height="8" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
+                        <TextBlock x:Name="ProgressText" Text="Select a folder to create an encrypted vault." Style="{StaticResource MutedText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
-
                 <Border Style="{StaticResource Panel}">
                     <StackPanel>
-                        <TextBlock Text="Recent activity" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
-                        <TextBlock x:Name="ActivityText" Text="USB Guardian started. No files have been changed." Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Security notes" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <TextBlock Text="• Every vault receives a random 256-bit master key." Style="{StaticResource MutedText}" Margin="0,3"/>
+                        <TextBlock Text="• PINs are processed with Argon2id; the PIN is not stored." Style="{StaticResource MutedText}" Margin="0,3"/>
+                        <TextBlock Text="• File contents are encrypted in authenticated 4 MiB chunks." Style="{StaticResource MutedText}" Margin="0,3"/>
+                        <TextBlock Text="• Originals are retained until the completed vault has been fully verified." Style="{StaticResource MutedText}" Margin="0,3"/>
+                        <TextBlock Text="• Keep a separate backup. USB deletion cannot guarantee forensic erasure." Style="{StaticResource MutedText}" Margin="0,3"/>
                     </StackPanel>
                 </Border>
+                <TextBlock x:Name="ActivityText" Text="USB Guardian Phase 2 ready." Style="{StaticResource MutedText}" Margin="2,16,0,0"/>
             </StackPanel>
         </ScrollViewer>
     </Grid>

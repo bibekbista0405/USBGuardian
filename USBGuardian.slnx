@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="USBGuardian.csproj" />
+  <Project Path="Tests/USBGuardian.Tests.csproj" />
+</Solution>
