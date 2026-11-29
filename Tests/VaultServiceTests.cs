@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using USBGuardian.Crypto;
+using USBGuardian.Recovery;
 using USBGuardian.Vault;
 using Xunit;
 
@@ -91,4 +92,11 @@ public sealed class VaultServiceTests
             if (Directory.Exists(root)) Directory.Delete(root, true);
         }
     }
+    [Fact]
+    public void RecoveryAnswers_NormalizeCaseAndWhitespace() => Assert.Equal(RecoveryKeyProtector.NormalizeAnswer(" hello "), RecoveryKeyProtector.NormalizeAnswer("HELLO"));
+    [Fact]
+    public void RecoveryWrap_RoundTripsMasterKey() { var salt=RandomNumberGenerator.GetBytes(16); var ans=new[]{"one","two","three","four"}; var k=RecoveryKeyProtector.DeriveRecoveryKey("recovery-pin-123",ans,salt); var master=RandomNumberGenerator.GetBytes(32); var slot=RecoveryKeyProtector.WrapMasterKey(k,master); var restored=RecoveryKeyProtector.UnwrapMasterKey(k,slot.nonce,slot.wrappedMasterKey,slot.tag); Assert.Equal(master,restored); }
+    [Fact]
+    public void RecoveryWrap_WrongCredentialFails() { var salt=RandomNumberGenerator.GetBytes(16);var ans=new[]{"one","two","three","four"};var k=RecoveryKeyProtector.DeriveRecoveryKey("recovery-pin-123",ans,salt);var master=RandomNumberGenerator.GetBytes(32);var slot=RecoveryKeyProtector.WrapMasterKey(k,master);var wrong=RecoveryKeyProtector.DeriveRecoveryKey("wrong-pin-123",ans,salt);Assert.Throws<CryptographicException>(()=>RecoveryKeyProtector.UnwrapMasterKey(wrong,slot.nonce,slot.wrappedMasterKey,slot.tag)); }
+
 }
