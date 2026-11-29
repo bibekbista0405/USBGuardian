@@ -53,7 +53,7 @@
                     <Button Style="{StaticResource NavButton}" Content="🔓   Unlock Vault" Click="UnlockVault_Click"/>
                     <Button Style="{StaticResource NavButton}" Content="◇   Recovery" IsEnabled="False" ToolTip="Recovery is Phase 3"/>
                     <Button Style="{StaticResource NavButton}" Content="▤   Backup &amp; Restore" IsEnabled="False" ToolTip="Backup and restore are Phase 3"/>
-                    <Button Style="{StaticResource NavButton}" Content="◷   Activity History" IsEnabled="False" ToolTip="Persistent activity history is Phase 4"/>
+                    <Button Style="{StaticResource NavButton}" Content="◷   Activity History" Click="ActivityHistory_Click"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom" Margin="4,0,4,8">
                     <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>

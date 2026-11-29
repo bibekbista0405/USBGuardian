@@ -100,3 +100,15 @@ public sealed class VaultServiceTests
     public void RecoveryWrap_WrongCredentialFails() { var salt=RandomNumberGenerator.GetBytes(16);var ans=new[]{"one","two","three","four"};var k=RecoveryKeyProtector.DeriveRecoveryKey("recovery-pin-123",ans,salt);var master=RandomNumberGenerator.GetBytes(32);var slot=RecoveryKeyProtector.WrapMasterKey(k,master);var wrong=RecoveryKeyProtector.DeriveRecoveryKey("wrong-pin-123",ans,salt);Assert.Throws<CryptographicException>(()=>RecoveryKeyProtector.UnwrapMasterKey(wrong,slot.nonce,slot.wrappedMasterKey,slot.tag)); }
 
 }
+
+public sealed class Phase4Tests
+{
+    [Fact]
+    public async Task ActivityLog_RecordsAndReadsRecentEntries()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ug-activity-" + Guid.NewGuid().ToString("N"));
+        var log = new USBGuardian.Activity.ActivityLog(Path.Combine(root, "history.jsonl"));
+        try { await log.RecordAsync("Test", "Success", "vault.ugvault"); var records = await log.ReadRecentAsync(); Assert.Single(records); Assert.Equal("Success", records[0].Outcome); }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+}

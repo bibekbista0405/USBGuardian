@@ -1,21 +1,16 @@
-# USB Guardian Phase 3 work package
+# USB Guardian — Phase 4 working delivery
 
-## Format review
-Phase 2 uses a v2 header with PIN salt, PIN-wrapped random master key, authenticated encrypted manifest, then AES-GCM file chunks. The master key is distinct from the PIN-derived key.
+This delivery is based on the Phase 3 working ZIP/source. Phase 4 adds a persistent local activity log for lock/unlock outcomes and a read-only transaction journal review service. The activity log stores operation, outcome, timestamp, vault filename (not full path), and limited error detail; it does not store PINs or recovery answers. Activity History is surfaced through the app UI.
 
-## Added
-- Recovery-answer normalization and four-answer + recovery-PIN Argon2id derivation prototype (96 MiB, 4 iterations, parallelism 2).
-- AES-GCM master-key wrap/unwrap primitives.
-- Non-overwriting verified backup/restore API for existing v2 vaults: authenticate source, stage copy, compare bytes, verify staged copy, and finalize without overwrite.
-- Added unit test source for normalization and wrapping.
+## Important Phase 3 status
+Phase 3 is **not fully complete** in this baseline. The recovery derivation and master-key wrapping primitives remain prototypes and are not integrated into the actual v2 vault header. Four questions/recovery PIN persistence, master-key recovery flow, PIN reset, and versioned vault migration are not yet functional. Backup API exists but is not surfaced in UI. Do not rely on recovery for a real vault.
 
-## Not integrated/not complete
-- Recovery questions and recovery PIN are not persisted in the v2 vault; these are crypto primitives only.
-- No question setup UI, recovery UI, recovery slot migration, actual master-key recovery or PIN reset is implemented.
-- Backup APIs are not connected to dashboard controls.
-- The v2 format and main vault operations remain unchanged; compatibility is preserved.
+## Phase 4 status
+- Persistent activity history for lock/unlock success/failure is wired into the app.
+- Activity history display is available in the UI.
+- Read-only journal scan/review service added. It deliberately does not automatically rename, delete, or overwrite anything; ambiguous transaction states require manual inspection.
+- Phase 2/3 v2 vault format is unchanged.
+- Automated tests were added for activity logging. Existing tests are retained.
 
-## Build and test
-Windows 10/11 and .NET 10 SDK. `dotnet restore`, `dotnet test Tests/USBGuardian.Tests.csproj`, `dotnet run`. Build/tests were not run in this environment; ZIP integrity was checked.
-
-Commit: `feat(usb-guardian): add verified backup and recovery primitives`
+## Testing
+ZIP integrity was checked after packaging. No .NET SDK/compiler was available in this environment, so build, automated tests, Windows runtime/USB-device tests were not run. The journal scanner is a read-only service but is not yet surfaced in dashboard UI. Full crash recovery orchestration, integrity UI, performance benchmarking, and security review remain outstanding.

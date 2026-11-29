@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 using USBGuardian.Vault;
+using USBGuardian.Activity;
 using USBGuardian.UI;
 
 namespace USBGuardian;
@@ -11,6 +12,7 @@ public partial class MainWindow : Window
     private bool _isLightTheme;
     private string? _selectedFolder;
     private readonly VaultService _vaultService = new();
+    private readonly ActivityLog _activityLog = new();
 
     public MainWindow()
     {
@@ -81,6 +83,7 @@ public partial class MainWindow : Window
             SetBusy(true, "Preparing encrypted vault…");
             await _vaultService.LockFolderAsync(_selectedFolder, save.FileName, pinDialog.Pin);
             ActivityText.Text = $"Vault created and verified: {save.FileName}";
+            await _activityLog.RecordAsync("Lock folder", "Success", save.FileName);
             ProgressText.Text = "Vault created successfully. Original folder cleanup completed.";
             OperationProgress.Value = 100;
             MessageBox.Show(this, "The vault was encrypted and verified. The original folder was removed after verification.",
@@ -92,6 +95,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             ActivityText.Text = "Lock operation did not complete cleanly.";
+            try { await _activityLog.RecordAsync("Lock folder", "Failed", save.FileName, ex.GetType().Name); } catch { }
             MessageBox.Show(this, ex.Message, "Lock operation", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally { SetBusy(false, "Ready."); }
@@ -122,6 +126,7 @@ public partial class MainWindow : Window
             SetBusy(true, "Authenticating and restoring vault…");
             await _vaultService.UnlockVaultAsync(open.FileName, destination.FolderName, pinDialog.Pin);
             ActivityText.Text = $"Vault restored: {open.FileName}";
+            await _activityLog.RecordAsync("Unlock vault", "Success", open.FileName);
             ProgressText.Text = $"Files restored to {destination.FolderName}";
             OperationProgress.Value = 100;
             MessageBox.Show(this, "Vault authenticated and restored successfully.", "USB Guardian",
@@ -130,9 +135,21 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             ActivityText.Text = "Unlock operation failed; vault was not changed.";
+            try { await _activityLog.RecordAsync("Unlock vault", "Failed", open.FileName, ex.GetType().Name); } catch { }
             MessageBox.Show(this, ex.Message, "Unlock operation", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally { SetBusy(false, "Ready."); }
+    }
+
+    private async void ActivityHistory_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var records = await _activityLog.ReadRecentAsync(100);
+            var display = records.Count == 0 ? "No recorded operations yet." : string.Join(Environment.NewLine, records.Select(r => $"{r.TimestampUtc.ToLocalTime():g} | {r.Operation} | {r.Outcome} | {r.VaultFile ?? "—"} | {r.Detail ?? ""}"));
+            MessageBox.Show(this, display, "USB Guardian — Activity History", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Activity History", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     private void SetBusy(bool busy, string message)
